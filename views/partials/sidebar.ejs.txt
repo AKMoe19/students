@@ -1,0 +1,215 @@
+<nav class="navbar navbar-dark d-md-none fixed-top shadow-sm" style="background-color: #1a1c1e;">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold d-flex align-items-center" href="/">
+            <span class="bg-primary text-white rounded p-1 me-2" style="font-size: 0.8rem;">SM</span>
+            S.M.System
+        </a>
+        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+    </div>
+</nav>
+
+<aside class="sidebar-desktop d-none d-md-flex flex-column text-white shadow">
+    <div class="p-4">
+        <a href="/" class="d-flex align-items-center text-white text-decoration-none">
+            <i class="fas fa-graduation-cap fa-2x text-primary me-2"></i>
+            <span class="fs-4 fw-bold tracking-tight">S.M.System</span>
+        </a>
+    </div>
+
+    <div class="flex-grow-1 px-3 overflow-auto">
+        <p class="text-uppercase small fw-bold opacity-50 mb-2 ps-2" style="font-size: 0.7rem;">Main Menu</p>
+        <ul class="nav nav-pills flex-column gap-1">
+            <% if (user && user.role === 'Admin') { %>
+                <li class="nav-item">
+                    <a href="/" class="nav-link <%= (path === '/' || path === '/dashboard') ? 'active' : '' %>">
+                        <i class="fas fa-chart-line me-2"></i> Dashboard
+                    </a>
+                </li>
+            <% } %>
+
+            <% if (user && (user.role === 'Admin' || user.role === 'Staff')) { %>
+                <li class="nav-item">
+                    <a href="/register" class="nav-link <%= path === '/register' ? 'active' : '' %>">
+                        <i class="fas fa-user-plus me-2"></i> Register Student
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/students" class="nav-link <%= path === '/students' ? 'active' : '' %>">
+                        <i class="fas fa-users me-2"></i> Students List
+                    </a>
+                </li>
+            <% } %>
+
+            <p class="text-uppercase small fw-bold opacity-50 mt-4 mb-2 ps-2" style="font-size: 0.7rem;">Academic</p>
+            <li class="nav-item">
+                <a href="/classrooms" class="nav-link <%= path === '/classrooms' ? 'active' : '' %>">
+                    <i class="fas fa-chalkboard-teacher me-2"></i> 
+                    <%= user && user.role === 'Trainer' ? 'My Classes' : 'Class Rooms' %>
+                </a>
+            </li>
+
+            <% if (user && user.role === 'Admin') { %>
+                <li class="nav-item">
+                    <a href="/completed-classes" class="nav-link <%= path === '/completed-classes' ? 'active' : '' %>">
+                        <i class="fas fa-calendar-check me-2"></i> Completed Classes
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/Certificated" class="nav-link <%= path === '/Certificated' ? 'active' : '' %>">
+                        <i class="fa-solid fa-award me-2"></i> Certificated
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/reports" class="nav-link <%= path === '/reports' ? 'active' : '' %>">
+                        <i class="fas fa-file-invoice-dollar me-2"></i> Fee Reports
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/all-transfers" class="nav-link <%= path === '/all-transfers' ? 'active' : '' %>">
+                        <i class="fa-solid fa-money-bill-transfer me-2"></i> Transaction Log
+                    </a>
+                </li>
+            <% } %>
+
+            <p class="text-uppercase small fw-bold opacity-50 mt-4 mb-2 ps-2" style="font-size: 0.7rem;">Accounts</p>
+            <% if (user && user.role === 'Admin') { %>
+                <li class="nav-item">
+                    <a class="nav-link <%= path === '/accounts' ? 'active' : '' %>" href="/accounts">
+                        <i class="fa-regular fa-circle-user me-2"></i> Manage Accounts
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/trainers" class="nav-link <%= path === '/trainers' ? 'active' : '' %>">
+                        <i class="fa-solid fa-person-chalkboard me-2"></i> Trainers
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/stu-accounts" class="nav-link <%= path === '/stu-accounts' ? 'active' : '' %>">
+                        <i class="fa-solid fa-user-graduate me-2"></i> Students
+                    </a>
+                </li>
+            <% } %>
+        </ul>
+    </div>
+
+    <div class="p-3 border-top border-secondary border-opacity-25">
+        <div class="dropdown">
+            <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle p-2 rounded hover-effect" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <img src="<%= user && user.profilePic ? user.profilePic : '/uploads/profiles/default-admin.png' %>" alt="User" class="rounded-circle me-2 border border-2 border-primary" width="35" height="35" style="object-fit: cover;">
+                <div class="overflow-hidden">
+                    <div class="fw-bold text-truncate"><%= user ? user.username : 'User' %></div>
+                    <div class="small opacity-50 text-truncate"><%= user ? user.role : '' %> Profile</div>
+                </div>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-dark shadow-lg border-secondary" aria-labelledby="userDropdown">
+                <li><a class="dropdown-item py-2" href="/profile"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                <li><hr class="dropdown-divider opacity-25"></li>
+                <li><a class="dropdown-item py-2 text-danger" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>Sign Out</a></li>
+            </ul>
+        </div>
+    </div>
+</aside>
+
+<div class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel" style="width: 280px;">
+    <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
+        <h5 class="offcanvas-title d-flex align-items-center" id="mobileSidebarLabel">
+            <i class="fas fa-graduation-cap text-primary me-2"></i> S.M.System
+        </h5>
+        <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    
+    <div class="offcanvas-body d-flex flex-column">
+        <p class="text-uppercase small fw-bold opacity-50 mb-2 ps-2" style="font-size: 0.7rem;">Main Menu</p>
+        <ul class="nav nav-pills flex-column gap-1">
+            <% if (user && user.role === 'Admin') { %>
+                <li class="nav-item">
+                    <a href="/" class="nav-link <%= (path === '/' || path === '/dashboard') ? 'active' : '' %>" data-bs-dismiss="offcanvas">
+                        <i class="fas fa-chart-line me-2"></i> Dashboard
+                    </a>
+                </li>
+            <% } %>
+            
+            <% if (user && (user.role === 'Admin' || user.role === 'Staff')) { %>
+                <li class="nav-item">
+                    <a href="/register" class="nav-link <%= path === '/register' ? 'active' : '' %>" data-bs-dismiss="offcanvas">
+                        <i class="fas fa-user-plus me-2"></i> Register Student
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/students" class="nav-link <%= path === '/students' ? 'active' : '' %>" data-bs-dismiss="offcanvas">
+                        <i class="fas fa-users me-2"></i> Students List
+                    </a>
+                </li>
+            <% } %>
+
+            <p class="text-uppercase small fw-bold opacity-50 mt-4 mb-2 ps-2" style="font-size: 0.7rem;">Academic</p>
+            <li class="nav-item">
+                <a href="/classrooms" class="nav-link <%= path === '/classrooms' ? 'active' : '' %>" data-bs-dismiss="offcanvas">
+                    <i class="fas fa-chalkboard-teacher me-2"></i> Class Rooms
+                </a>
+            </li>
+            
+            <% if (user && user.role === 'Admin') { %>
+                <li class="nav-item">
+                    <a href="/reports" class="nav-link <%= path === '/reports' ? 'active' : '' %>" data-bs-dismiss="offcanvas">
+                        <i class="fas fa-file-invoice-dollar me-2"></i> Fee Reports
+                    </a>
+                </li>
+            <% } %>
+        </ul>
+        
+        <div class="mt-auto pt-3 border-top border-secondary border-opacity-25 text-center">
+            <small class="opacity-50">© 2026 S.M.System</small>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --sidebar-bg: #1a1c1e;
+        --accent-gradient: linear-gradient(135deg, #7F00FF 0%, #E100FF 100%);
+    }
+
+    /* Desktop Sidebar Style */
+    .sidebar-desktop {
+        width: 260px;
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 1050;
+        background-color: var(--sidebar-bg);
+        transition: all 0.3s ease;
+    }
+
+    /* Nav Link Styling */
+    .nav-link {
+        color: rgba(255, 255, 255, 0.7);
+        padding: 12px 15px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        border-radius: 10px;
+        transition: 0.2s all;
+    }
+
+    .nav-link:hover {
+        color: white;
+        background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-link.active {
+        background: var(--accent-gradient) !important;
+        color: white !important;
+        box-shadow: 0 4px 12px rgba(127, 0, 255, 0.3);
+    }
+
+    .hover-effect:hover {
+        background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Scrollbar Style */
+    .sidebar-desktop::-webkit-scrollbar { width: 4px; }
+    .sidebar-desktop::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+</style>

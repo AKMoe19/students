@@ -1,0 +1,67 @@
+<style>
+/* ID Card Styling Upgrade */
+.id-card-style {
+    max-width: 320px;
+    margin: 0 auto;
+    border: 1px solid rgba(0,0,0,0.05) !important;
+}
+
+.id-card-header {
+    background: linear-gradient(135deg, #4338ca 0%, #6366f1 100%);
+}
+
+.id-card-avatar-wrapper img {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    border: 4px solid white;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+    object-fit: cover;
+}
+
+.id-card-details small {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.id-card-details span {
+    font-size: 0.85rem;
+}
+</style>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4 id-card-style">
+    <div class="id-card-header text-center pt-4 pb-3">
+        <h6 class="fw-bold text-white mb-0" style="letter-spacing: 1px;">S.M-System</h6>
+        <small class="text-white opacity-75">STUDENT ID CARD</small>
+    </div>
+    
+    <div class="card-body text-center pb-4">
+        <div class="id-card-avatar-wrapper mb-3">
+            <img src="<%= student && student.photo ? student.photo : '/uploads/students/default.png' %>" alt="Student">
+        </div>
+        <h5 class="fw-bold mb-1"><%= student ? student.name : 'Unknown' %></h5>
+        <span class="badge bg-light text-primary border rounded-pill px-3 py-1 small mb-3">
+            <%= student ? student.studentId : 'N/A' %>
+        </span>
+        
+        <div class="row text-start g-0 bg-light rounded-3 p-3 id-card-details">
+            <div class="col-12 mb-2">
+                <small class="text-muted d-block">Course</small>
+                <span class="fw-bold small text-primary"><%= student ? student.course : 'TBA' %></span>
+            </div>
+            <div class="col-6 mb-2">
+                <small class="text-muted d-block">Joined</small>
+                <span class="fw-bold small"><%= student ? new Date(student.enrolledDate).getFullYear() : '-' %></span>
+            </div>
+            <div class="col-6 mb-2">
+                <small class="text-muted d-block">Status</small>
+                <span class="badge bg-success text-white rounded-pill px-2 py-1" style="font-size: 0.6rem;">Active</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="id-card-footer text-center py-2 bg-light border-top">
+        <small class="text-muted" style="font-size: 0.65rem;">Valid until course completion</small>
+    </div>
+</div>

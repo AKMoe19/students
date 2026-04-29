@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Admin Signup</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+        <style>
+            body { 
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                height: 100vh; 
+                display: flex; 
+                align-items: center; 
+                justify-content: center; 
+                font-family: 'Inter', sans-serif;
+                margin: 0;
+            }
+            .signup-card { 
+                background: rgba(255, 255, 255, 0.95); 
+                padding: 40px; 
+                border-radius: 20px; 
+                box-shadow: 0 15px 35px rgba(0,0,0,0.2); 
+                width: 100%;
+                max-width: 400px; 
+            }
+            .form-control, .form-select {
+                border-radius: 10px;
+                padding: 12px 15px;
+                border: 1px solid #ddd;
+                margin-bottom: 20px;
+                transition: all 0.3s ease;
+            }
+            .form-control:focus, .form-select:focus {
+                box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.2);
+                border-color: #764ba2;
+            }
+            .btn-signup {
+                background: linear-gradient(to right, #667eea, #764ba2);
+                border: none;
+                color: white;
+                padding: 12px;
+                border-radius: 10px;
+                width: 100%;
+                font-weight: 600;
+                letter-spacing: 0.5px;
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
+            }
+            .btn-signup:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+                color: white;
+            }
+            .signup-header {
+                color: #333;
+                font-weight: 700;
+                margin-bottom: 5px;
+            }
+            .sub-text {
+                color: #777;
+                font-size: 0.9rem;
+                margin-bottom: 25px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="signup-card">
+            <div class="text-center">
+                <h3 class="signup-header">Create Account</h3>
+                <p class="sub-text">Join to Our Organization</p>
+            </div>
+
+            <% if(error) { %> 
+                <div class="alert alert-danger p-2 small text-center" style="border-radius: 8px;">
+                    <%= error %>
+                </div> 
+            <% } %>
+
+            <form action="/signup" method="POST">
+                <div class="mb-1">
+                    <label class="form-label small fw-bold">Full Name</label>
+                    <input type="text" name="fullName" class="form-control" placeholder="e.g. Aung Kyaw Moe" required>
+                </div>
+
+                <div class="mb-1">
+                    <label class="form-label small fw-bold">Email</label>
+                    <input type="text" name="username" class="form-control" placeholder="e.g. example@gmail.com" required>
+                </div>
+
+                <div class="mb-1">
+                    <label class="form-label small fw-bold">Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="********" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Role Selection</label>
+                    <select name="role" class="form-select">
+                        <option value="Student">Student</option>
+                        <!-- <option value="Staff">Staff</option> -->
+                        <!-- <option value="Trainer">Trainer</option> -->
+                        <!-- <option value="Admin">Admin</option> -->
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-signup mt-2">Create Account</button>
+                
+                <div class="text-center mt-3">
+                    <a href="/login" class="text-decoration-none small text-muted">Already have an account? Login</a>
+                </div>
+            </form>
+        </div>
+    </body>
+</html>
+
+<!-- http://localhost:3000/signup -->

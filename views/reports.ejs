@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <%- include('partials/header') %> 
+        <title><%= title %></title>
+        <style>
+            /* တစ်ပြင်လုံးကို Fixed ဖြစ်စေပြီး Scroll မပေါ်အောင် ပိတ်ထားသည် */
+            body, html { 
+                overflow: hidden; 
+                height: 100vh; 
+                background-color: #f8fafc;
+                font-family: 'Poppins', sans-serif;
+            }
+
+            /* Main Content ကို Flexbox သုံးပြီး အပိုင်းအပြတ် ခွဲထားသည် */
+            .main-content { 
+                margin-left: 260px; 
+                height: 100vh; 
+                display: flex; 
+                flex-direction: column; 
+                padding: 30px;
+                transition: 0.3s;
+            }
+
+            /* Header နှင့် Dashboard အပိုင်းများကို မရွေ့အောင် ထိန်းထားခြင်း */
+            .report-header, .filter-section-container, .dashboard-cards {
+                flex-shrink: 0;
+            }
+
+            /* Table ပါတဲ့ Card ကိုပဲ သီးသန့် Scroll ဆွဲစေရန် */
+            .table-scroll-container {
+                flex-grow: 1;
+                overflow-y: auto; 
+                background: white;
+                border-radius: 15px;
+                box-shadow: 0 0 20px rgba(0,0,0,0.05);
+                border: 1px solid #eee;
+            }
+
+            /* Table Header ကို အပေါ်မှာ ကပ်နေစေရန် (Sticky Header) */
+            .table thead th {
+                position: sticky;
+                top: 0;
+                z-index: 10;
+                background: #f8f9fa !important;
+                border-bottom: 2px solid #dee2e6;
+            }
+
+            @media print {
+                body, html { overflow: visible; height: auto; }
+                .sidebar, .no-print, .btn { display: none !important; }
+                .main-content { margin-left: 0 !important; padding: 0 !important; display: block; }
+                .table-scroll-container { overflow: visible; box-shadow: none; border: none; }
+            }
+
+            @media (max-width: 768px) { 
+                .main-content { margin-left: 0; padding: 15px; } 
+            }
+        </style>
+    </head>
+    <body>
+
+        <%- include('partials/sidebar') %>
+
+        <main class="main-content">
+            <div class="container-fluid d-flex flex-column h-100">
+                
+                <!-- Banner -->
+                <div class="report-header d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="fw-bold mb-0">
+                            <i class="fas fa-file-invoice-dollar text-primary"></i> Fee Reports
+                        </h2>
+                        <p class="text-muted mb-0 no-print">Manage and view monthly student financial records</p>
+                    </div>
+                    <button onclick="window.print()" class="btn btn-primary no-print">
+                        <i class="fas fa-print me-2"></i> Print Report
+                    </button>
+                </div>
+                                
+                <!-- Total Recived & credit Dashboard -->
+                <div class="dashboard-cards row mb-1">
+
+                    <div class="col-md-6 mb-3">
+                        <div class="card border-0 shadow-sm bg-success text-white">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between">
+                                    <h6 class="text-uppercase opacity-75 small">Total Received ( ရရှိပြီးငွေ )</h6>
+                                    <i class="fas fa-check-circle fa-2x opacity-25"></i>
+                                </div>
+                                <h2 class="fw-bold mb-0"><%= totalReceived.toLocaleString() %> MMK</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <div class="card border-0 shadow-sm bg-danger text-white">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between">
+                                    <h6 class="text-uppercase opacity-75 small">Total Credit ( ကျန်ငွေစုစုပေါင်း )</h6>
+                                    <i class="fas fa-exclamation-triangle fa-2x opacity-25"></i>
+                                </div>
+                                <h2 class="fw-bold mb-0"><%= totalCredit.toLocaleString() %> MMK</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Filter -->
+                <!-- <div class="filter-section-container mb-4 no-print">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body bg-light rounded" style="padding: 15px;">
+                            <form action="/reports" method="GET" class="row g-3 align-items-center">
+                                <div class="col-auto">
+                                    <label class="fw-bold">Select Month:</label>
+                                </div>
+                                <div class="col-auto">
+                                    <input type="month" name="month" class="form-control" value="<%= typeof selectedMonth !== 'undefined' ? selectedMonth : '' %>">
+                                </div>
+                                <div class="col-auto">
+                                    <button type="submit" class="btn btn-dark">Find Data</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div> -->
+                
+                <div class="table-scroll-container">
+
+                    <div class="card-header bg-white py-3 sticky-top d-flex" style="z-index: 11; top: 0;">
+                        <!-- <h5 class="mb-0 fw-bold">Student List</h5> -->
+                        <!-- Filter -->
+                        <div class="filter-section-container mb-4 no-print">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-body bg-light rounded" style="padding: 15px;">
+                                    <form action="/reports" method="GET" class="row g-3 align-items-center">
+                                        <div class="col-auto">
+                                            <label class="fw-bold">Select Month :</label>
+                                        </div>
+                                        <div class="col-auto">
+                                            <input type="month" name="month" class="form-control" value="<%= typeof selectedMonth !== 'undefined' ? selectedMonth : '' %>">
+                                        </div>
+                                        <div class="col-auto">
+                                            <button type="submit" class="btn btn-dark">Find Data</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+
+                    <!-- Show Registration List -->
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+
+                            <!-- List Header -->
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Reg. Date</th>
+                                    <th>Student ID</th>
+                                    <th>Name</th>
+                                    <th>Course</th>
+                                    <th class="text-success">Paid</th>
+                                    <th class="text-danger">Credit</th>
+                                    <th>Registered By</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <!-- List Body -->
+                            <tbody>
+                                <% if (students.length > 0) { %>
+                                    <% students.forEach(student => { %>
+                                        <% let balance = student.courseFee - student.paidAmount; %>
+                                        <tr>
+                                            <td class="ps-4">
+                                                <small class="text-muted">
+                                                    <%= new Date(student.createdAt).toLocaleDateString('en-GB') %>
+                                                </small>
+                                            </td>
+                                            <td><strong><%= student.studentId %></strong></td>
+                                            <td><%= student.name %></td>
+                                            <td><span class="badge bg-info text-dark opacity-75"><%= student.course %></span></td>
+                                            <td class="text-success fw-bold"><%= student.paidAmount.toLocaleString() %></td>
+                                            <td class="text-danger fw-bold"><%= balance.toLocaleString() %></td>
+                                            <td>
+                                                <span class="badge bg-light text-dark border-0">
+                                                    <i class="fas fa-user-circle me-1"></i> <%= student.createdBy || 'Admin' %>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <% if(balance <= 0) { %>
+                                                    <span class="badge bg-success">Paid Off</span>
+                                                <% } else { %>
+                                                    <span class="badge bg-warning text-dark">Pending</span>
+                                                <% } %>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="8" class="text-center py-5 text-muted">No records found for this period.</td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                </div>
+
+            </div>
+        </main>
+
+        
+        <%- include('partials/footer') %>
+    </body>
+</html>

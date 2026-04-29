@@ -1,0 +1,185 @@
+<%- include('partials/header') %>
+<%- include('partials/sidebar') %>
+
+<style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #1e293b; }
+    .main-content { margin-left: 260px; padding: 40px; transition: 0.3s; }
+    
+    .edit-card { 
+        background: white; border: none; border-radius: 24px; 
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05); overflow: hidden;
+    }
+    .edit-header { 
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); 
+        padding: 40px; color: white;
+    }
+    .profile-upload-section { margin-top: -60px; position: relative; z-index: 10; }
+    
+    #editPreview {
+        width: 150px; height: 150px; object-fit: cover;
+        border: 5px solid white; border-radius: 20%;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        background: white;
+    }
+    .upload-btn-wrapper { position: absolute; bottom: 5px; right: 10px; }
+    .btn-circle { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+    .form-section-label { 
+        font-weight: 700; font-size: 0.9rem; color: #6366f1; 
+        text-transform: uppercase; letter-spacing: 1px; 
+        border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 25px;
+    }
+    /* Password field အတွက် အနီရောင် Section label */
+    .form-section-label.danger { color: #ef4444; border-bottom-color: #fee2e2; }
+
+    .form-control, .form-select {
+        border-radius: 12px; padding: 12px 15px; border: 1px solid #e2e8f0; background: #f8fafc;
+    }
+    .form-control:focus { background: white; border-color: #6366f1; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
+    
+    .btn-update {
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        border: none; border-radius: 12px; padding: 15px; font-weight: 700; color: white; transition: 0.3s;
+    }
+    .btn-update:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3); color: white; }
+
+    @media (max-width: 992px) { .main-content { margin-left: 0; padding: 20px; } }
+</style>
+
+<div class="main-content">
+    <div class="container">
+        <div class="edit-card mx-auto" style="max-width: 900px;">
+            <div class="edit-header d-flex justify-content-between align-items-start">
+                <div>
+                    <h2 class="fw-bold mb-1">Edit Student Profile</h2>
+                    <p class="opacity-75 mb-0">Update information for ID: <strong><%= student.studentId %></strong></p>
+                </div>
+                <a href="/students" class="btn btn-light btn-sm rounded-pill px-3 py-2 fw-bold shadow-sm">
+                    <i class="fas fa-arrow-left me-1"></i> Back to List
+                </a>
+            </div>
+
+            <form action="/edit/<%= student._id %>" method="POST" enctype="multipart/form-data">
+                <div class="p-4 p-md-5">
+                    <div class="profile-upload-section text-center mb-5">
+                        <div class="d-inline-block position-relative">
+                            <img src="<%= student.photo %>" id="editPreview" alt="Profile">
+                            <div class="upload-btn-wrapper">
+                                <label for="photoInput" class="btn btn-primary btn-circle shadow cursor-pointer">
+                                    <i class="fas fa-camera"></i>
+                                </label>
+                                <input type="file" name="photo" id="photoInput" class="d-none" onchange="previewEdit(this)">
+                            </div>
+                        </div>
+                        <p class="mt-1 text-muted small">Click camera to change photo.</p>
+                        <p class="mt-1 text-danger small">တခြားအချက်အလက်များကို ပြင်ဆင်ချင်လျှင် Admin ကို ဆက်သွယ်ပါ...</p>
+                    </div>
+
+                    <div class="form-section-label">Personal Information</div>
+                    <div class="row g-4 mb-5">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Full Name</label>
+                            <input type="text" name="name" class="form-control" value="<%= student.name %>" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Phone Number</label>
+                            <input type="text" name="phone" class="form-control" value="<%= student.phone %>" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Age</label>
+                            <input type="number" name="age" class="form-control" value="<%= student.age %>">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Gender</label>
+                            <select name="gender" class="form-select">
+                                <option value="Male" <%= student.gender === 'Male' ? 'selected' : '' %>>Male</option>
+                                <option value="Female" <%= student.gender === 'Female' ? 'selected' : '' %>>Female</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">NRC Number</label>
+                            <input type="text" name="nrc" class="form-control" value="<%= student.nrc %>">
+                        </div>
+                    </div>
+
+                    <div class="form-section-label">Course & Enrollment</div>
+                    <div class="row g-4 mb-5">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Register Course</label>
+                            <input type="text" name="course" class="form-control" value="<%= student.course %>" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Academic Status</label>
+                            <select name="status" class="form-select">
+                                <option value="Active" <%= student.status === 'Active' ? 'selected' : '' %>>Active</option>
+                                <option value="Pending" <%= student.status === 'Pending' ? 'selected' : '' %>>Pending</option>
+                                <option value="Completed" <%= student.status === 'Completed' ? 'selected' : '' %>>Completed</option>
+                                <option value="Unprogress" <%= student.status === 'Unprogress' ? 'selected' : '' %>>Unprogress</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-section-label">Payment Information</div>
+                    <div class="row g-4 mb-5">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-danger">Course Fee (MMK)</label>
+                            <input type="number" name="courseFee" class="form-control" value="<%= student.courseFee %>">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-success">Paid Amount (MMK)</label>
+                            <input type="number" name="paidAmount" class="form-control" value="<%= student.paidAmount %>">
+                        </div>
+                    </div>
+
+                    <% if (user && user.role === 'Admin') { %>
+                    <div class="form-section-label danger">Security & Account</div>
+                    <div class="row g-4 mb-5">
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold">Reset Password (စကားဝှက်အသစ် ပြောင်းရန်)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0 rounded-start-3">
+                                    <i class="fas fa-lock text-muted"></i>
+                                </span>
+                                <input type="password" 
+                                       name="newPassword" 
+                                       class="form-control border-start-0 py-3" 
+                                       placeholder="Enter new password">
+                            </div>
+                            <div class="form-text text-center text-muted mt-2">
+                                <i class="fas fa-info-circle me-1"></i> ဘာမှမရိုက်ပါက မူလစကားဝှက်အတိုင်းသာ ရှိနေပါမည်။
+                            </div>
+                        </div>
+                    </div>
+                    <% } %>
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <button type="submit" class="btn btn-update w-100 shadow">
+                                <i class="fas fa-save me-2"></i> UPDATE PROFILE
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="/students" class="btn btn-outline-secondary w-100 py-3 fw-bold border-2 rounded-4">CANCEL</a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Offline link -->
+<script src="/js/bootstrap.bundle.min.js"></script>
+<!-- Cloud link -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function previewEdit(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('editPreview').src = e.target.result;
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>

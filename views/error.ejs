@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title><%= title %> - S.M-System</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+        
+        <style>
+            body { 
+                background: #f8fafc; 
+                height: 100vh; 
+                display: flex; 
+                align-items: center; 
+                justify-content: center; 
+                font-family: 'Inter', sans-serif;
+                margin: 0;
+                color: #333;
+            }
+            .error-card { 
+                background: white; 
+                padding: 50px 40px; 
+                border-radius: 20px; 
+                box-shadow: 0 15px 40px rgba(0,0,0,0.08); 
+                width: 100%;
+                max-width: 500px; 
+                text-center;
+            }
+            .error-icon {
+                font-size: 7rem;
+                color: #4f46e5; /* Primary accent color */
+                margin-bottom: 25px;
+            }
+            .error-header {
+                font-weight: 700;
+                margin-bottom: 15px;
+                color: #1f2937;
+            }
+            .error-text {
+                color: #6b7280;
+                font-size: 1.1rem;
+                margin-bottom: 30px;
+                line-height: 1.6;
+            }
+            .btn-action {
+                padding: 12px 25px;
+                border-radius: 12px;
+                font-weight: 600;
+                text-decoration: none;
+                transition: all 0.3s ease;
+            }
+            .btn-home {
+                background-color: #4f46e5;
+                color: white;
+                margin-right: 15px;
+            }
+            .btn-home:hover {
+                background-color: #4338ca;
+                color: white;
+                box-shadow: 0 5px 15px rgba(79, 70, 229, 0.3);
+            }
+            .btn-contact {
+                background-color: #f1f5f9;
+                color: #1f2937;
+                border: 1px solid #e2e8f0;
+            }
+            .btn-contact:hover {
+                background-color: #e2e8f0;
+            }
+            .error-status {
+                font-size: 0.9rem;
+                color: #9ca3af;
+                position: absolute;
+                bottom: 20px;
+                left: 0;
+                right: 0;
+                text-align: center;
+            }
+        </style>
+    </head>
+    <%- include('partials/sidebar') %>
+    <body>
+        <div class="error-card text-center">
+            <i class="fa-solid fa-triangle-exclamation error-icon"></i>
+            <i class="fas fa-lock position-absolute text-primary" style="font-size: 2rem; transform: translate(-10px, 30px);"></i>
+            
+            <h2 class="error-header text-center">ခွင့်ပြုချက်မရှိပါ</h2>
+            
+            <p class="error-text">
+                ဒီနေရာကိုဝင်ဖို့ Admin ခွင့်ပြုချက်လိုပါတယ်ဗျာ။<br>
+                ကျေးဇူးပြု၍ Admin ကို ဆက်သွယ်ပေးပါ...
+            </p>
+            
+            <div class="d-flex justify-content-center">
+                <a href="/classrooms" class="btn-action btn-home"><i class="fa-solid fa-arrow-left me-2"></i>Back</a>
+                <a href="mailto:admin@smsystem.com" class="btn-action btn-contact"><i class="fas fa-envelope me-2"></i>Contact Admin</a>
+            </div>
+        </div>
+        
+        <div class="error-status">
+            Error Status: <%= title %>
+        </div>
+    </body>
+</html>

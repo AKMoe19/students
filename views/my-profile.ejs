@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title><%= student ? student.name : 'Unknown' %> | Profile Dashboard</title>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Poppins:wght@600&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+        
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+        <style>
+            :root {
+                --accent-color: #6366f1;
+                --success-color: #10b981;
+                --warning-color: #f59e0b;
+                --danger-color: #ef4444;
+                --glass-bg: rgba(255, 255, 255, 0.9);
+            }
+            body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #1e293b; }
+            .profile-header-card { background: white; border-radius: 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.05); }
+            .header-banner { height: 160px; background: linear-gradient(135deg, #4338ca 0%, #6366f1 50%, #a855f7 100%); border-radius: 24px 24px 0 0; }
+            .profile-avatar-wrapper img { width: 130px; height: 130px; border: 5px solid white; border-radius: 32px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); transition: transform 0.3s ease; }
+            .profile-avatar-wrapper img:hover { transform: scale(1.05); }
+            .stat-card { border: none; border-radius: 20px; padding: 20px; transition: all 0.3s ease; }
+            .stat-card:hover { transform: translateY(-5px); }
+            .progress { background-color: #f1f5f9; height: 10px; border-radius: 20px; }
+            .premium-table { border-collapse: separate; border-spacing: 0 8px; }
+            .premium-table tr { background-color: #ffffff; transition: all 0.2s ease; }
+            .premium-table td { padding: 16px; border-top: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9; }
+            .premium-table td:first-child { border-left: 1px solid #f1f5f9; border-radius: 12px 0 0 12px; }
+            .premium-table td:last-child { border-right: 1px solid #f1f5f9; border-radius: 0 12px 12px 0; }
+            .btn-premium { background: var(--accent-color); color: white; border-radius: 12px; padding: 10px 24px; font-weight: 600; transition: all 0.3s; border: none; }
+            .btn-premium:hover { background: #4f46e5; box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3); color: white; }
+
+            .progress-bar {
+                /* 0.8s ဆိုရင် ပိုပြီး smooth ဖြစ်တာကို မြင်ရပါလိမ့်မယ် */
+                transition: width 9s ease-in-out !important;
+            }
+        </style>
+    </head>
+    <body>
+
+    <div class="container py-5">
+        <div class="card profile-header-card mb-5 border-0">
+            <div class="header-banner"></div>
+            <div class="px-4 pb-4" style="margin-top: -65px;">
+                <div class="d-md-flex align-items-end justify-content-between">
+                    <div class="d-flex align-items-end">
+                        <div class="profile-avatar-wrapper">
+                            <img src="<%= student && student.photo ? student.photo : '/uploads/students/default.png' %>" alt="Profile">
+                        </div>
+                        <div class="ms-4 mb-2">
+                            <span class="badge bg-white text-primary mb-2 shadow-sm px-3 rounded-pill fw-bold" style="font-size: 0.7rem;">STUDENT PORTAL</span>
+                            <h2 class="fw-bold mb-0" style="font-family: 'Poppins';"><%= student ? student.name : "You aren't our student" %></h2>
+                            <p class="text-muted small mb-0"><i class="fas fa-id-badge me-2"></i><%= student ? student.studentId : 'N/A' %></p>
+                        </div>
+                    </div>
+                    <div class="mt-4 mt-md-0">
+                        <a href="/logout" class="btn btn-outline-danger border-2 rounded-pill px-4 fw-bold small">
+                            <i class="fas fa-sign-out-alt me-2"></i>Sign Out
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h6 class="fw-bold text-uppercase text-muted mb-4 small">Information Details</h6>
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="flex-shrink-0 bg-light rounded-3 p-3 text-primary"><i class="fas fa-user-friends"></i></div>
+                        <div class="ms-3"><small class="text-muted d-block">Parent Name</small><span class="fw-bold"><%= student ? student.fatherName : '-' %></span></div>
+                    </div>
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="flex-shrink-0 bg-light rounded-3 p-3 text-success"><i class="fas fa-phone-volume"></i></div>
+                        <div class="ms-3"><small class="text-muted d-block">Mobile Contact</small><span class="fw-bold"><%= student ? student.phone : '-' %></span></div>
+                    </div>
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="flex-shrink-0 bg-light rounded-3 p-3 text-success"><i class="fa-solid fa-envelope"></i></div>
+                        <div class="ms-3"><small class="text-muted d-block">Email Address</small><span class="fw-bold"><%= student ? student.email : '-' %></span></div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 bg-light rounded-3 p-3 text-info"><i class="fas fa-calendar-alt"></i></div>
+                        <div class="ms-3"><small class="text-muted d-block">Start Date</small><span class="fw-bold"><%= student ? new Date(student.startDate).toLocaleDateString() : '-' %></span></div>
+                    </div>
+                </div>
+                
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-primary text-white">
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div><p class="mb-1 opacity-75 small">Account Status</p><h5 class="fw-bold mb-0"><%= student ? student.status : 'N/A' %></h5></div>
+                        <i class="fas fa-check-circle fs-1 opacity-25"></i>
+                    </div>
+
+                    <div class="mt-4 text-center">
+                        <% if (student && student.status === 'Completed') { %>
+                            <button onclick="generateCertificate()" class="btn btn-sm btn-premium shadow-sm px-5 py-3">
+                                <i class="fa-solid fa-award me-2 text-warning"></i>Download Certificate
+                            </button>
+                        <% } else { %>
+                            <button class="btn btn-sm btn-secondary shadow-sm px-5 py-3" disabled title="Certificate available after completion">
+                                <i class="fa-solid fa-lock me-2 text-light"></i>Download Certificate
+                            </button>
+                            <p class="text-white-50 small mt-2">Available upon course completion</p>
+                        <% } %>
+                    </div>
+
+                </div>
+                <div id="qrcode" style="display:none;"></div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="stat-card bg-white shadow-sm h-100">
+                            <div class="d-flex justify-content-between">
+                                <div><small class="text-muted fw-bold">ENROLLED COURSE</small><h4 class="fw-bold text-primary mt-1 mb-0"><%= student ? student.course : 'N/A' %></h4></div>
+                                <div class="bg-primary bg-opacity-10 p-3 rounded-4"><i class="fas fa-graduation-cap text-primary fs-4"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <% 
+                            let total = student ? student.courseFee : 0;
+                            let paid = student ? student.paidAmount : 0;
+                            let percent = total > 0 ? Math.round((paid / total) * 100) : 0;
+                        %>
+
+                        <div class="stat-card bg-white shadow-sm h-100">
+                            <div class="d-flex justify-content-between mb-2">
+                                <small class="text-muted fw-bold">PAYMENT PROGRESS</small>
+                                <small class="fw-bold <%= percent >= 100 ? 'text-success' : 'text-warning' %>">
+                                    <%= percent >= 100 ? 'Fully Paid' : percent + '%' %>
+                                </small>
+                            </div>
+                            
+                            <div class="progress mb-2" style="height: 10px; border-radius: 20px; background-color: #f1f5f9;">
+                                <div class="progress-bar <%= percent >= 100 ? 'bg-success' : 'bg-warning' %>" 
+                                    role="progressbar" 
+                                    style="width: 0%;" 
+                                    aria-valuenow="<%= percent %>" 
+                                    aria-valuemin="0" 
+                                    aria-valuemax="100">
+                                </div>
+                            </div>
+                            
+                            <!-- <small class="text-muted">Total Paid: <b><%= paid.toLocaleString() %> MMK</b></small> -->
+                            <small class="text-muted">
+                                Total Paid: <b id="animatedPaid">0</b> <b>MMK</b>
+                            </small>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-4"><i class="fas fa-wallet me-2 text-primary"></i>Fees Overview</h5>
+                    <div class="table-responsive">
+                        <table class="table premium-table">
+                            <tbody>
+                                <tr><td>Course Fee</td><td class="text-end fw-bold"><%= student ? student.courseFee.toLocaleString() : 0 %></td></tr>
+                                <tr><td class="text-success">Paid Amount</td><td class="text-end fw-bold text-success">- <%= student ? student.paidAmount.toLocaleString() : 0 %></td></tr>
+                                
+                                <tr style="border-top: 2px dashed #f1f5f9;">
+                                    <% let balance = student ? (student.courseFee - student.paidAmount) : 0; %>
+                                    <td class="fw-bold <%= balance > 0 ? 'text-danger' : 'text-success' %> py-4">
+                                        <%= balance > 0 ? 'Credit Balance' : 'Payment Fully' %>
+                                    </td>
+                                    <td class="text-end fw-bold <%= balance > 0 ? 'text-danger' : 'text-success' %> fs-4 py-4">
+                                        <%= balance > 0 ? balance.toLocaleString() : '0' %>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                </div>
+                <div class="card border-0 text-center shadow-sm rounded-4 mt-2 p-4">
+                    <p>Thanks you for choosing us</p>
+                </div>
+
+            </div>
+        </div>
+        <img id="watermarkLogo" src="/img/cer.png" style="display: none;">
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Certificate -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        async function generateCertificate() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({
+                orientation: 'landscape',
+                unit: 'px',
+                format: [600, 450]
+            });
+
+            // --- ၁။ Background & Borders ---
+            doc.setDrawColor(218, 165, 32); 
+            doc.setLineWidth(10);
+            doc.rect(20, 20, 560, 410);
+
+            // --- Watermark ထည့်ရန် ---
+            const img = document.getElementById('watermarkLogo'); // HTML က ပုံကို လှမ်းယူမယ်
+            if (img) {
+                doc.saveGraphicsState();
+                doc.setGState(new doc.GState({ opacity: 0.1 })); // ၁၀% ပဲ လင်းစေမယ်
+                
+                // အလယ်တည့်တည့် (X=200, Y=150) မှာ ဆိုဒ် (Width=200, Height=150) နဲ့ ထည့်မယ်
+                doc.addImage(img, 'PNG', 200, 150, 300, 225); 
+                
+                doc.restoreGraphicsState();
+            }
+
+            // --- Watermark Text ထည့်ရန်
+            // doc.saveGraphicsState();
+            // doc.setGState(new doc.GState({ opacity: 0.05 })); // ၅% လောက်ပဲ လင်းစေမယ်
+            // doc.setFontSize(50);
+            // doc.setFont("helvetica", "bold");
+            // doc.setTextColor(150, 150, 150);
+
+            // // စာသားကို ၄၅ ဒီဂရီ စောင်းပြီး အလယ်မှာ ရိုက်နှိပ်ခြင်း
+            // doc.text("S.M.SYSTEM ACADEMY", 300, 225, { 
+            //     align: "center", 
+            //     angle: 45 
+            // });
+            // doc.restoreGraphicsState();
+            
+            // Corners Design
+            doc.setLineWidth(1);
+            doc.line(40, 40, 100, 40); doc.line(40, 40, 40, 100);
+            doc.line(500, 40, 560, 40); doc.line(560, 40, 560, 100);
+            doc.line(40, 410, 100, 410); doc.line(40, 410, 40, 350);
+            doc.line(500, 410, 560, 410); doc.line(560, 410, 560, 350);
+
+            // --- ၂။ Header Content ---
+            doc.setFont("times", "bolditalic");
+            doc.setFontSize(22);
+            doc.setTextColor(79, 70, 229);
+            doc.text("ONLINE EDUCATION CENTER", 300, 70, { align: "center" });
+            
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(40);
+            doc.setTextColor(31, 41, 55);
+            doc.text("CERTIFICATE", 300, 115, { align: "center" });
+            
+            doc.setFontSize(14);
+            doc.setFont("helvetica", "normal");
+            doc.text("OF APPRECIATION", 300, 135, { align: "center" });
+
+            // --- ၃။ Body Content ---
+            doc.setFontSize(14);
+            doc.text("This certificate is proudly presented to", 300, 190, { align: "center" });
+
+            doc.setFontSize(32);
+            doc.setFont("times", "bolditalic");
+            doc.setTextColor(184, 134, 11); 
+            doc.text("<%= student ? student.name : 'Student Name' %>", 300, 235, { align: "center" });
+
+            doc.setFontSize(14);
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(31, 41, 55);
+            doc.text("for successfully completing the specialized course", 300, 275, { align: "center" });
+            
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(18);
+            doc.text("<%= student ? student.course : 'Null' %>", 300, 300, { align: "center" });
+
+            // --- ၄။ Date Logic (End Date if exists, else Start Date) ---
+            <% 
+                let displayDate = 'Null';
+                let labelText = 'Completed Date';
+                if (student && student.classroomId && student.classroomId.endDate) {
+                    displayDate = new Date(student.classroomId.endDate).toLocaleDateString();
+                    labelText = 'Completion Date';
+                } else if (student && student.startDate) {
+                    displayDate = new Date(student.startDate).toLocaleDateString();
+                }
+            %>
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            doc.text("<%= labelText %> : <%= displayDate %>", 60, 380);
+
+            // --- ၅။ QR Code Logic ---
+            const profileUrl = window.location.origin + "/student-profile/<%= student ? student._id : '' %>";
+            const qrContainer = document.getElementById("qrcode");
+            qrContainer.innerHTML = ""; // Clear old QR
+            new QRCode(qrContainer, { text: profileUrl, width: 100, height: 100 });
+
+            // QR Canvas ကို PDF ထဲထည့်မယ် (ခေတ္တစောင့်ရန် setTimeout သုံးပါတယ်)
+            setTimeout(() => {
+                const canvas = qrContainer.querySelector("canvas");
+                if (canvas) {
+                    const qrImgData = canvas.toDataURL("image/png");
+                    doc.addImage(qrImgData, 'PNG', 275, 330, 50, 50); // အလယ်အောက်နားမှာထားမယ်
+                    doc.setFontSize(6);
+                    doc.text("SCAN TO VERIFY", 300, 388, { align: "center" });
+                }
+
+                // --- ၆။ Signature Area ---
+                doc.setDrawColor(31, 41, 55);
+                doc.line(400, 375, 520, 375); 
+                doc.setFont("times", "italic");
+                doc.setFontSize(18);
+                doc.text("Mr. Aung Kyaw Moe", 460, 370, { align: "center" });
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(9);
+                doc.text("AUTHORIZED SIGNATURE", 460, 390, { align: "center" });
+
+                // PDF ကို သိမ်းဆည်းခြင်း
+                doc.save(`Certificate_${"<%= student ? student.name : 'Student' %>"}.pdf`);
+            }, 500);
+        }
+
+        window.onload = function() {
+            // ၁။ Progress Bar Animation
+            const bar = document.querySelector('.progress-bar');
+            const targetWidth = "<%= percent %>%";
+            setTimeout(() => { if(bar) bar.style.width = targetWidth; }, 100);
+
+            // ၂။ Total Paid Number Animation
+            const paidDisplay = document.getElementById('animatedPaid');
+            const targetPaid = Number("<%= paid %>"); // EJS မှ ပေးသွင်းငွေ တန်ဖိုးယူမည်
+            const duration = 9000; // ၁ စက္ကန့်ကြာအောင် run မည်
+            const startTime = performance.now();
+
+            function updateNumber(currentTime) {
+                const elapsedTime = currentTime - startTime;
+                if (elapsedTime < duration) {
+                    const progress = elapsedTime / duration;
+                    const currentNumber = Math.floor(progress * targetPaid);
+                    paidDisplay.innerText = currentNumber.toLocaleString(); // ကော်မာလေးတွေပါထည့်မည်
+                    requestAnimationFrame(updateNumber);
+                } else {
+                    paidDisplay.innerText = targetPaid.toLocaleString();
+                }
+            }
+
+            if (targetPaid > 0) {
+                requestAnimationFrame(updateNumber);
+            }
+        };
+
+
+       // window.onload = function() {
+        // const bar = document.querySelector('.progress-bar');
+        // EJS ကနေ တကယ့် percentage ကို ယူမယ်
+        // const targetWidth = "<%= percent %>%"; 
+        
+        // ခေတ္တစောင့်ပြီးမှ width ကို ပြောင်းလဲပေးခြင်းက animation ကို ပိုသေချာစေပါတယ်
+       // setTimeout(() => {
+       //     if(bar) bar.style.width = targetWidth;
+       // }, 100); 
+   // };
+    </script>
+
+    </body>
+</html>

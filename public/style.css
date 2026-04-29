@@ -1,0 +1,48 @@
+:root {
+        --primary-grad: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+        --success-grad: linear-gradient(135deg, #22c55e 0%, #10b981 100%);
+        --warning-grad: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+        --info-grad: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+        --bg-color: #f8fafc;
+    }
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+.card {
+    border-radius: 15px;
+}
+.table-responsive {
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+/* Dropdown menu background နဲ့ border ကို ပိုသေသပ်အောင်လုပ်ခြင်း */
+.dropdown-menu-dark {
+    background-color: #212529; /* Dark grey background */
+    border-radius: 8px;
+    min-width: 180px;
+}
+
+/* Hover Effect - Profile နေရာကို mouse တင်လိုက်ရင် အရောင်ပြောင်းရန် */
+.dropdown-menu-dark .dropdown-item {
+    transition: background 0.2s ease;
+    border-radius: 4px;
+    margin: 0 5px; /* ဘေးဘောင်လေးတွေ မကပ်အောင် */
+    width: auto;
+}
+
+.dropdown-menu-dark .dropdown-item:hover {
+    background-color: rgba(255, 255, 255, 0.1); /* ခပ်ဖျော့ဖျော့ grey */
+    color: #fff;
+}
+
+/* Logout link hover style */
+.dropdown-menu-dark .dropdown-item.text-danger:hover {
+    background-color: rgba(220, 53, 69, 0.1); /* အနီဖျော့ဖျော့ */
+}
+
+/* Avatar ပုံလေး လုံးဝ ဝိုင်းနေစေရန် */
+.profile-avatar-container img {
+    background-color: #0d6efd; /* ပုံမတက်ခင် အပြာရောင်ပြထားရန် */
+}

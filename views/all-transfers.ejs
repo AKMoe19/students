@@ -1,0 +1,226 @@
+<%- include('partials/header') %>
+
+<div class="d-flex" id="wrapper" style="min-height: 100vh; background-color: #f8f9fa; overflow: hidden;">
+    <%- include('partials/sidebar') %>
+
+    <div id="page-content-wrapper" class="flex-grow-1" style="height: 100vh; overflow-y: auto;">
+        <div class="container-fluid p-4">
+            
+            <div class="card border-0 shadow-sm mb-4" style="border-radius: 24px; background: linear-gradient(135deg, #7F00FF, #E100FF); color: white;">
+                <div class="card-body d-flex justify-content-between align-item-center p-5">
+                    <div>
+                        <h1 class="fw-bold mb-2">Transaction Log</h1>
+                        <p class="opacity-75">Financial tracking and detailed audit trail.</p>
+                    </div>
+                    <div id="bannerTotal" class="h3 fw-bold bg-white text-dark mt-3">0 MMK</div>
+                </div>
+            </div>
+
+            <div class="row g-4" style="height: calc(100vh - 300px);">
+
+                <!-- Filter Form -->
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm p-4" style="border-radius: 24px;">
+
+                        <form action="/all-transfers" method="GET" id="filterForm">
+                            <input type="text" name="search" class="form-control rounded-pill mb-3" placeholder="Search..." value="<%= query.search || '' %>">
+                            
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <select name="year" class="form-select rounded-pill">
+                                        <option value="">Year</option>
+                                        <option value="2025" <%= query.year === '2025' ? 'selected' : '' %>>2025</option>
+                                        <option value="2026" <%= query.year === '2026' ? 'selected' : '' %>>2026</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <select name="month" class="form-select rounded-pill">
+                                        <option value="">Month</option>
+                                        <% ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].forEach((m, i) => { %>
+                                            <option value="<%= i %>" <%= query.month == i ? 'selected' : '' %>><%= m %></option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                                <div class="col-12 mt-2">
+                                    <input type="number" name="day" class="form-control rounded-pill" placeholder="Search by days ( 1 - 31 )" value="<%= query.day || '' %>">
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary w-100 rounded-pill mt-3">Search Data</button>
+                            <button type="button" onclick="resetAll()" class="btn btn-light w-100 rounded-pill mt-2">Reset All</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Transfer Logs -->
+                <div class="col-lg-8" style="height: 100%;">
+                    <div class="card border-0 shadow-sm d-flex flex-column" style="border-radius: 24px; height: 100%; max-height: 600px;">
+                        <div class="table-responsive" style="overflow: hidden;">
+                            <table class="table mb-5">
+                                <thead class="bg-light">
+                                    <tr class="small text-uppercase fw-bold">
+                                        <th style="width: 30%;">Date</th>
+                                        <th style="width: 25%;">Transfer By</th>
+                                        <th style="width: 20%;">Reason / Note</th>
+                                        <th style="width: 25%; text-align: right;">Amount</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                        
+                        <div class="table-responsive flex-grow-1" style="overflow-y: auto; background: white;">
+
+                            <table class="table table-hover align-middle">
+
+                                <tbody>
+                                    <% 
+                                        if (typeof history !== 'undefined' && history && history.length > 0) { 
+                                            // 1. ရက်စွဲအလိုက် အသစ်ဆုံးကို ထိပ်ဆုံးတင်ရန် Sort လုပ်သည်
+                                            // 2. slice(0, 50) သုံးပြီး နောက်ဆုံး Record ၅၀ ခုပဲ ယူရန် ကန့်သတ်လိုက်သည်
+                                            const displayData = [...history]
+                                                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                                                .slice(0, 15);
+
+                                            displayData.forEach(item => { 
+                                                const d = new Date(item.date);
+                                    %>
+                                        <tr class="t-row" 
+                                            data-day="<%= d.getDate() %>" 
+                                            data-month="<%= d.getMonth() %>" 
+                                            data-year="<%= d.getFullYear() %>"
+                                            data-amount="<%= item.amount %>"
+                                            data-info="<%= (item.withdrawnBy || '').toLowerCase() %> <%= (item.reason || '').toLowerCase() %>">
+                                            
+                                            <td style="width: 30%;">
+                                                <div class="fw-bold small"><%= d.toLocaleDateString('en-GB') %></div>
+                                                <div class="text-muted extra-small"><%= d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) %></div>
+                                            </td>
+                                            <td style="width: 25%;" class="small fw-semibold"><%= item.withdrawnBy %></td>
+                                            <td style="width: 20%;" class="extra-small text-muted"><%= item.reason %></td>
+                                            <td style="width: 25%;" class="text-end text-danger fw-bold">-<%= item.amount.toLocaleString() %></td>
+                                        </tr>
+                                    <% }) } else { %>
+                                        <tr><td colspan="4" class="text-center py-5">No records found.</td></tr>
+                                    <% } %>
+                                </tbody>
+
+                            </table>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInp = document.getElementById('leftSearch');
+        const yF = document.getElementById('yearF');
+        const mF = document.getElementById('monthF');
+        const dF = document.getElementById('dayF');
+        const bTotal = document.getElementById('bannerTotal');
+        const rows = document.querySelectorAll('.t-row');
+
+        function filterTable() {
+            let total = 0;
+            const sValue = searchInp.value.toLowerCase();
+            const yValue = yF.value;
+            const mValue = mF.value;
+            const dValue = dF.value;
+
+            rows.forEach(row => {
+                // info က null ဖြစ်နေရင် error မတက်အောင် "" ထားပေးပါ
+                const info = (row.getAttribute('data-info') || "").toLowerCase();
+                const amt = parseInt(row.getAttribute('data-amount')) || 0;
+                
+                const rY = row.getAttribute('data-year');
+                const rM = row.getAttribute('data-month');
+                const rD = row.getAttribute('data-day');
+
+                const matches = info.includes(sValue) &&
+                                (yValue === "" || rY === yValue) &&
+                                (mValue === "" || rM === mValue) &&
+                                (dValue === "" || rD === dValue);
+
+                row.style.display = matches ? "" : "none";
+                if (matches) total += amt;
+            });
+
+            if (bTotal) {
+                bTotal.innerText = total.toLocaleString() + ' MMK';
+            }
+        }
+
+        // Listener ထဲမှာ dF (Day Filter) ကိုပါ ထည့်လိုက်ပါ
+        [searchInp, yF, mF, dF].forEach(el => {
+            if (el) el.addEventListener('input', filterTable);
+        });
+
+        // Initial run
+        filterTable();
+    });
+
+    // Page Refresh မလုပ်ဘဲ Reset ချသည့်ပုံစံ
+    function resetAll() {
+        document.getElementById('leftSearch').value = "";
+        document.getElementById('yearF').value = "";
+        document.getElementById('monthF').value = "";
+        document.getElementById('dayF').value = "";
+        
+        // Manual trigger filterTable instead of location.reload()
+        const event = new Event('input');
+        document.getElementById('leftSearch').dispatchEvent(event);
+    }
+</script>
+
+<script>
+    function resetAll() {
+        // Search parameters တွေ အကုန်ဖြုတ်ပြီး မူလ page ကို ပြန်သွားမယ်
+        window.location.href = '/all-transfers';
+    }
+
+    // Banner Total ကို တွက်ပေးဖို့ (ဒါက လက်ရှိ မြင်နေရတဲ့ ၅၀ ခုရဲ့ စုစုပေါင်းကို ပြမှာပါ)
+    document.addEventListener('DOMContentLoaded', function() {
+        let total = 0;
+        document.querySelectorAll('.t-row').forEach(row => {
+            total += parseInt(row.getAttribute('data-amount')) || 0;
+        });
+        const bTotal = document.getElementById('bannerTotal');
+        if(bTotal) bTotal.innerText = total.toLocaleString() + ' MMK';
+    });
+</script>
+
+<style>
+    
+    /* CSS Fix for fixed layout */
+    body, html { overflow: hidden;
+        height: 100%;
+
+        position: relative;
+    }
+
+    #bannerTotal{
+        border-radius: 15px;
+        padding: 15px;
+        margin: auto;
+
+        position: absolute;
+        right: 20px;
+    }
+
+
+    .extra-small { font-size: 11px; }
+    
+    /* Scrollbar ကို Table ထဲမှာပဲ ပေါ်စေရန် */
+    .table-responsive::-webkit-scrollbar { width: 5px; }
+    .table-responsive::-webkit-scrollbar-thumb { background: #E100FF; border-radius: 10px; }
+
+    @media (min-width: 992px) {
+        #page-content-wrapper { padding-left: 280px !important; }
+    }
+</style>

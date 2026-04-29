@@ -1,0 +1,135 @@
+<%- include('partials/header') %>
+<%- include('partials/sidebar') %>
+<style>
+    :root {
+        --primary-grad: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+        --bg-color: #f8fafc;
+    }
+
+    /* တစ်ကိုယ်လုံးကို scroll ပိတ်ပြီး main content ထဲမှာပဲ scroll လုပ်စေခြင်း */
+    body, html {
+        margin: 0;
+        height: 100vh !important;
+        overflow: hidden !important;
+    }
+
+    .main-content {
+        margin-left: 260px; /* Sidebar width နဲ့ ညှိရန် */
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--bg-color);
+    }
+
+    /* အပေါ်ပိုင်း Header Section ကို ပုံသေထားခြင်း */
+    .fixed-header-section {
+        flex-shrink: 0; 
+        padding: 24px 24px 0 24px;
+    }
+
+    .bg-darks {
+        background: var(--primary-grad);
+    }
+
+    /* ဇယားဧရိယာကိုပဲ Scroll ပေးခြင်း */
+    .scrollable-table-area {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding: 0 24px 24px 24px;
+        position: relative;
+    }
+
+    /* Table Header ကို Sticky (Fixed) ဖြစ်စေခြင်း */
+    .table thead th {
+        position: sticky;
+        top: 0;
+        background-color: #f8f9fa !important;
+        z-index: 10;
+        box-shadow: 0 2px 2px -1px rgba(0, 0, 0, 0.1);
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    .table-responsive {
+        overflow: visible !important; /* Sticky header အလုပ်လုပ်စေရန် */
+    }
+
+    /* Mobile Responsive အတွက် (Sidebar မရှိချိန်) */
+    @media (max-width: 991.98px) {
+        .main-content { margin-left: 0; }
+    }
+</style>
+
+<main class="main-content">
+    <div class="fixed-header-section">
+        <div class="p-4 rounded-4 bg-darks text-white mb-4 d-flex justify-content-between align-items-center shadow-sm">
+            <div class="w-75">
+                <h3 class="fw-bold mb-2">Completed Classrooms</h3>
+                <hr class="opacity-25">
+                <p class="opacity-75 mb-0">List of classes that have finished their duration</p>
+            </div>
+            <a href="/classrooms" class="btn btn-outline-light rounded-pill px-4">
+                <i class="fas fa-arrow-left me-2"></i>Back To Class Rooms
+            </a>
+        </div>
+    </div>
+
+    <div class="scrollable-table-area">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">CLASS NAME</th>
+                            <th>TYPE</th>
+                            <th>COURSE</th>
+                            <th>STUDENTS</th>
+                            <th>STATUS</th>
+                            <th>END DATE</th>
+                            <th>TRAINER</th>
+                            <th class="text-end pe-4">DETAILS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (typeof rooms !== 'undefined' && rooms.length > 0) { %>
+                            <% rooms.forEach(room => { %>
+                                <tr>
+                                    <td class="ps-4 fw-bold text-dark"><%= room.roomName %></td>
+                                    <td><span class="text-muted small"><%= room.roomType %></span></td>
+                                    <td>
+                                        <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill small fw-bold">
+                                            <%= room.courseName %>
+                                        </span>
+                                    </td>
+                                    <td><i class="fa-solid fa-users me-1 text-muted"></i> <%= room.currentStudents %></td>
+                                    <td>
+                                        <span class="badge rounded-pill px-3 py-2 bg-primary">
+                                            <i class="fa-solid fa-check-double me-1"></i> <%= room.status %>
+                                        </span>
+                                    </td>
+                                    <td class="text-muted">
+                                        <%= (room.endDate && !isNaN(new Date(room.endDate))) ? new Date(room.endDate).toLocaleDateString('en-GB') : '-' %>
+                                    </td>
+                                    <td class="fw-bold text-secondary"><%= room.trainer %></td>
+                                    <td class="text-end pe-4">
+                                        <a href="/class-students/<%= room._id %>" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                            <i class="fa-solid fa-eye me-1"></i> View Students
+                                        </a>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="8" class="text-center py-5">
+                                    <img src="/img/empty-box.png" alt="No data" style="width: 80px; opacity: 0.5;" class="mb-3 d-block mx-auto">
+                                    <p class="text-muted fw-bold">ပြီးဆုံးသွားသော အတန်းများ မရှိသေးပါ။</p>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<%- include('partials/footer') %>

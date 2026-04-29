@@ -1,0 +1,251 @@
+<%- include('partials/header') %>
+<style>
+    :root {
+        --primary-grad: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+        --bg-color: #f8fafc;
+    }
+    
+    /* တစ်ပြင်လုံးကို Fixed ဖြစ်စေပြီး Scroll မပေါ်အောင် ပိတ်ထားသည် */
+    body, html { 
+        overflow: hidden; 
+        height: 100vh; 
+        background-color: var(--bg-color);
+        font-family: 'Poppins', sans-serif;
+    }
+
+    /* Main Content ကို Flexbox သုံးပြီး အပိုင်းအပြတ် ခွဲထားသည် */
+    .main-content { 
+        margin-left: 260px; 
+        height: 100vh; 
+        display: flex; 
+        flex-direction: column; 
+        padding: 30px;
+        transition: 0.3s;
+    }
+
+    .welcome-banner {
+        background: var(--primary-grad);
+        border-radius: 24px;
+        padding: 30px 40px;
+        color: white;
+        margin-bottom: 25px;
+        box-shadow: 0 15px 20px -5px rgba(99, 102, 241, 0.2);
+        flex-shrink: 0; /* Banner ကို အရွယ်အစား မပြောင်းအောင် ထိန်းထားသည် */
+    }
+
+    .search-container {
+        flex-shrink: 0;
+        margin-bottom: 10px;
+
+    }
+
+    .search-box { 
+        border-radius: 20px; 
+        border: 1px solid #ddd; 
+        padding-left: 45px; 
+        height: 45px;
+    }
+
+    .search-icon { 
+        position: absolute; 
+        left: 20px; 
+        top: 14px; 
+        color: #aaa; 
+    }
+
+    /* Table ပါတဲ့ Card ကိုပဲ သီးသန့် Scroll ဆွဲစေရန် */
+    .table-responsive-container {
+        flex-grow: 1;
+        overflow-y: auto; 
+        background: white;
+        border-radius: 10px 10px 0 0;
+        box-shadow: 2px 0 25px rgba(0,0,0,0.05);
+        border: 1px solid #eee;
+    }
+
+    /* Table Header ကို အပေါ်မှာ ကပ်နေစေရန် (Sticky Header) */
+    .table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: #777 !important;
+        color: white;
+        border: none;
+
+        padding: 14px 0;
+    }
+
+    .avatar-img { width: 45px; height: 45px; object-fit: cover; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    
+    @media (max-width: 768px) { 
+        .main-content { margin-left: 0; padding: 15px; } 
+    }
+</style>
+
+<%- include('partials/sidebar') %>
+
+<div class="main-content">
+
+    <!-- Banner -->
+    <div class="welcome-banner d-flex justify-content-between align-items-center p-5">
+        <div>
+            <h3 class="fw-bold mb-2">Students List</h3>
+            <p class="mb-0 opacity-75 small">Manage and track student registrations.</p>
+        </div>
+        <a href="/" class="btn btn-light btn-sm rounded-pill px-4 py-2 fw-bold shadow-sm">
+            <i class="fas fa-arrow-left me-1"></i> Back to Home
+        </a>
+    </div>
+
+    <hr>
+    
+    <!-- Search -->
+    <div class="search-container mb-0">
+        <form action="/students" method="GET" class="position-relative w-50">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" name="search" class="form-control search-box" 
+                   placeholder="Search by ID or Name and press Enter..." 
+                   value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>">
+        </form>
+    </div>
+    
+    <!-- Display Students List -->
+    <div class="table-responsive-container">
+        <table class="table table-hover align-middle mb-0" id="studentTable">
+
+            <thead>
+                <tr>
+                    <th class="ps-4">ID & Profile</th>
+                    <th>Name</th>
+                    <th>Course</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (students && students.length > 0) { %>
+                    <% students.forEach(s => { %>
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+                                <img src="<%= s.photo %>" class="avatar-img rounded-circle me-3">
+                                <a href="javascript:void(0)" class="fw-bold text-primary text-decoration-none" 
+                                   onclick='openDetailsModal(<%- JSON.stringify(s) %>)'>
+                                    <%= s.studentId %>
+                                </a>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-medium text-capitalize"><%= s.name %></span><br>
+                            <small class="text-muted"><%= s.phone %></small>
+                        </td>
+                        <td><span class="badge bg-light text-dark border"><%= s.course || 'N/A' %></span></td>
+                        <td>
+                            <% if (s.status === 'Active') { %>
+                                <span class="badge rounded-pill bg-success-subtle text-success px-3">● Active</span>
+                            <% } else if (s.status === 'Completed') { %>
+                                <span class="badge rounded-pill bg-primary-subtle text-primary px-3">Completed</span>
+                            <% } else { %>
+                                <span class="badge rounded-pill bg-warning-subtle text-warning px-3"><%= s.status %></span>
+                            <% } %>
+                        </td>
+                        <td>
+                            <% let bal = s.courseFee - s.paidAmount; %>
+                            <small class="<%= bal > 0 ? 'text-danger' : 'text-success' %> fw-bold">
+                                <%= bal > 0 ? bal.toLocaleString() + ' MMK Credit' : 'Fully Paid' %>
+                            </small>
+                        </td>
+                        <td class="text-center">
+                            <div class="dropdown">
+                                <button class="btn btn-light btn-sm rounded-circle" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-v"></i></button>
+                                <ul class="dropdown-menu shadow border-0">
+                                    <li><a class="dropdown-item" href="/edit/<%= s._id %>"><i class="fas fa-edit me-2 text-warning"></i> Edit Profile</a></li>
+                                    <li><button class="dropdown-item" onclick="printVoucher('<%= s._id %>')"><i class="fas fa-file-invoice-dollar me-2 text-primary"></i> Receipt</button></li>
+                                    <% if (user && user.role === 'Admin') { %>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item text-danger" href="/delete/<%= s._id %>" onclick="return confirm('Delete this student?')"><i class="fas fa-trash-alt me-2"></i> Delete</a></li>
+                                    <% } %>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    <% }) %>
+                <% } else { %>
+                    <tr><td colspan="6" class="text-center py-5 text-muted">No students found.</td></tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Details ကြည့်ရန် Modal Box -->
+<div class="modal fade" id="studentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content shadow-lg border-0">
+            <div id="modalBodyContent">
+                </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>
+<!-- 3dots for Edit, Receipt, Delete -->
+<script src="/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+
+    // Details ကြည့်ရန် Modal Function
+    function openDetailsModal(s) {
+        const modalBody = document.getElementById('modalBodyContent');
+        const balance = s.courseFee - s.paidAmount;
+        
+        modalBody.innerHTML = `
+            <div class="modal-header-grad p-4 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-id-card me-2"></i> Student Profile</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row">
+                    <div class="col-md-4 text-center border-end">
+                        <img src="${s.photo}" class="rounded-3 shadow-sm mb-3" style="width: 180px; height: 180px; object-fit: cover;">
+                        <h5 class="fw-bold text-primary mb-1">${s.name}</h5>
+                        <p class="badge bg-primary-subtle text-primary rounded-pill px-3">${s.studentId}</p>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="row g-3">
+                            <div class="col-6"><small class="text-muted d-block">Phone</small><strong>${s.phone}</strong></div>
+                            <div class="col-6"><small class="text-muted d-block">Email</small><strong>${s.email || '-'}</strong></div>
+                            <div class="col-6"><small class="text-muted d-block">NRC</small><strong>${s.nrc || '-'}</strong></div>
+                            <div class="col-6"><small class="text-muted d-block">Age/Gender</small><strong>${s.age} / ${s.gender}</strong></div>
+                            <hr class="my-2">
+                            <div class="col-6"><small class="text-muted d-block">Course</small><strong class="text-primary">${s.course}</strong></div>
+                            <div class="col-6"><small class="text-muted d-block">Start Date</small><strong>${new Date(s.startDate).toLocaleDateString()}</strong></div>
+                            <div class="col-6"><small class="text-muted d-block">Total Fee</small><strong class="text-danger">${s.courseFee.toLocaleString()} MMK</strong></div>
+                            <div class="col-6"><small class="text-muted d-block">Paid Amount</small><strong class="text-success">${s.paidAmount.toLocaleString()} MMK</strong></div>
+                            <div class="col-12 text-end mt-3">
+                                <h5 class="fw-bold ${balance > 0 ? 'text-danger' : 'text-success'}">Balance: ${balance.toLocaleString()} MMK</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <a href="/edit/${s._id}" class="btn btn-warning px-4"><i class="fas fa-edit me-1"></i> Edit</a>
+                <button class="btn btn-outline-primary px-4" onclick="printVoucher('${s._id}')"><i class="fas fa-print me-1"></i> Print Receipt</button>
+            </div>
+        `;
+        
+        var myModal = new bootstrap.Modal(document.getElementById('studentModal'));
+        myModal.show();
+    }
+
+
+    
+    // Voucher Print Function (Placeholder)
+    function printVoucher(id) { window.location.href = `/print-voucher/${id}`; }
+
+</script>
+
+
+
